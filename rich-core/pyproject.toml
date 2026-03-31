@@ -1,9 +1,18 @@
+[build-system]
+requires = ["maturin>=1.10,<2.0"]
+build-backend = "maturin"
+
 [project]
 name = "rich-core"
 version = "0.1.0"
-description = "Rust backend for the rich fork"
+description = "High-performance Rust engine for Rich terminal rendering"
 requires-python = ">=3.9"
+license = { text = "MIT" }
 
-[build-system]
-requires = ["maturin>=1.0,<2.0"]
-build-backend = "maturin"
+[tool.maturin]
+# Points to `./rich-core/python` where your __init__.py lives
+python-source = "python" 
+# Tells Maturin to build the binary as `_rich_core` inside the `rich_core` folder
+module-name = "rich_core._rich_core"
+bindings = "pyo3"
+editable-profile = "dev"

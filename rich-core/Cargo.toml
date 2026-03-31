@@ -4,9 +4,24 @@ version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "rich_core" # this is the name used: "import rich_core"
-crate-type = ["cdylib"] # need to look into this more
+name = "_rich_core" # this is the name used: "import rich_core"
+crate-type = ["cdylib", "rlib"] # need to look into this more
 
 [dependencies]
-pyo3 = { version = "0.21", features = ["extension-module"] }
+pyo3 = { version = "0.28", features = ["extension-module"] }
 unicode-width = "0.1.11" # I need to understand this more
+
+
+[dev-dependencies]
+pyo3 = { version = "0.28", features = ["auto-initialize"] }
+
+
+[build-dependencies]
+version_check = "0.9.5"
+# used where logic has to be version/distribution specific, e.g. pypy
+pyo3-build-config = { version = "0.28" }
+
+
+[lints.clippy]
+dbg_macro = "warn"
+print_stdout = "warn"
