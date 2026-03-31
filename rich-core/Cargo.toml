@@ -1,0 +1,12 @@
+[package]
+name = "rich-core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "rich_core" # this is the name used: "import rich_core"
+crate-type = ["cdylib"] # need to look into this more
+
+[dependencies]
+pyo3 = { version = "0.21", features = ["extension-module"] }
+unicode-width = "0.1.11" # I need to understand this more

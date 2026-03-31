@@ -5,6 +5,7 @@ from operator import itemgetter
 from typing import Callable, NamedTuple, Sequence, Tuple
 
 from rich._unicode_data import load as load_cell_table
+from .rich_core import cell_len
 
 CellSpan = Tuple[int, int, int]
 
@@ -43,39 +44,22 @@ class CellTable(NamedTuple):
     narrow_to_wide: frozenset[str]
 
 
-@lru_cache(maxsize=4096)
+# Removed lru_cache. It only existed because python's binary search was so slow. 
+# unicode-width lookup in Rust is just a few pointer offsets in a pre-compiled table.
 def get_character_cell_size(character: str, unicode_version: str = "auto") -> int:
     """Get the cell size of a character.
 
     Args:
         character (str): A single character.
-        unicode_version: Unicode version, `"auto"` to auto detect, `"latest"` for the latest unicode version.
+        unicode_version (str): Ignored in this fork. Cell width is calculated via the high-performance
+            Rust unicode-width engine.
 
     Returns:
         int: Number of cells (0, 1 or 2) occupied by that character.
     """
-    codepoint = ord(character)
-    if codepoint and codepoint < 32 or 0x07F <= codepoint < 0x0A0:
-        return 0
-    table = load_cell_table(unicode_version).widths
-
-    last_entry = table[-1]
-    if codepoint > last_entry[1]:
-        return 1
-
-    lower_bound = 0
-    upper_bound = len(table) - 1
-
-    while lower_bound <= upper_bound:
-        index = (lower_bound + upper_bound) >> 1
-        start, end, width = table[index]
-        if codepoint < start:
-            upper_bound = index - 1
-        elif codepoint > end:
-            lower_bound = index + 1
-        else:
-            return width
-    return 1
+    # Args are kept in the signature for compatibility, but we don't want to waste cycles processing it
+    # Direct jump to machine code. No caching overhead.
+    return cell_len(character)
 
 
 @lru_cache(4096)

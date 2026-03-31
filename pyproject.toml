@@ -1,69 +1,77 @@
-[tool.poetry]
+[project]
 name = "rich"
-homepage = "https://github.com/Textualize/rich"
-documentation = "https://rich.readthedocs.io/en/latest/"
 version = "14.3.3"
-description = "Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal"
-authors = ["Will McGugan <willmcgugan@gmail.com>"]
-license = "MIT"
+description = "High-performance fork of Rich with a Rust-powered layout engine"
 readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+# Keep original author, add yourself as maintainer
+authors = [
+    { name = "Will McGugan", email = "willmcgugan@gmail.com" }
+]
+maintainers = [
+    { name = "Bradley Smith", email = "bssmith925@gmail.com" }
+]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
-    "Framework :: IPython",
     "Intended Audience :: Developers",
-    "Operating System :: Microsoft :: Windows",
-    "Operating System :: MacOS",
-    "Operating System :: POSIX :: Linux",
-    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Rust",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Typing :: Typed",
 ]
-include = ["rich/py.typed"]
+dependencies = [
+    "pygments>=2.13.0",
+    "markdown-it-py>=2.2.0",
+    "typing-extensions>=4.0.0",
+]
 
+[project.urls]
+Homepage = "https://github.com/bssmith925/rich" # Update to your fork URL
+Documentation = "https://rich.readthedocs.io/en/latest/"
+Repository = "https://github.com/bssmith925/rich"
 
-[tool.poetry.dependencies]
-python = ">=3.8.0"
-pygments = "^2.13.0"
-ipywidgets = { version = ">=7.5.1,<9", optional = true }
-markdown-it-py = ">=2.2.0"
+[project.optional-dependencies]
+jupyter = ["ipywidgets>=7.5.1,<9"]
 
-[tool.poetry.extras]
-jupyter = ["ipywidgets"]
-
-[tool.poetry.dev-dependencies]
-pytest = "^7.0.0"
-black = "^22.6"
-mypy = "^1.11"
-pytest-cov = "^3.0.0"
-attrs = "^21.4.0"
-pre-commit = "^2.17.0"
-typing-extensions = ">=4.0.0, <5.0"
+# uv-specific dependency groups (replaces poetry dev-dependencies)
+[dependency-groups]
+dev = [
+    "pytest>=7.0.0",
+    "black>=22.6",
+    "mypy>=1.11",
+    "pytest-cov>=3.0.0",
+    "pre-commit>=2.17.0",
+    "maturin>=1.0,<2.0",
+    "rich-core",
+]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
 
+[tool.maturin]
+manifest-path = "rich-core/Cargo.toml"
+python-source = "."
+module-name = "rich.rich_core"
+features = ["pyo3/abi3-py39"]
 
+# Keep the original tool configs
 [tool.mypy]
 files = ["rich"]
-show_error_codes = true
 strict = true
-enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 
 
-[[tool.mypy.overrides]]
-module = ["pygments.*", "IPython.*", "ipywidgets.*"]
-ignore_missing_imports = true
+[tool.uv.sources]
+rich-core = { workspace = true, editable = true }
 
+[tool.uv.workspace]
+members = [
+    "rich-core",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-
-[tool.isort]
-profile = "black"
