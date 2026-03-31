@@ -1,6 +1,8 @@
-from typing import Optional, Any
+from typing import Optional, Any, List, Tuple
 
 def cell_len(text: str) -> int: ...
+
+def parse_markup(text: str) -> List[Tuple[str, Optional[str]]]: ...
 
 class Segment:
     text: str
