@@ -1,3 +1,8 @@
+[build-system]
+# 1. CHANGED: The root now uses hatchling, strictly acting as a Python frontend.
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "rich"
 version = "14.3.3"
@@ -27,17 +32,18 @@ dependencies = [
     "pygments>=2.13.0",
     "markdown-it-py>=2.2.0",
     "typing-extensions>=4.0.0",
+    # 2. ADDED: Your Rust core is now a hard dependency for the main package.
+    "rich-core", 
 ]
 
 [project.urls]
-Homepage = "https://github.com/bssmith925/rich" # Update to your fork URL
+Homepage = "https://github.com/bssmith925/rich"
 Documentation = "https://rich.readthedocs.io/en/latest/"
 Repository = "https://github.com/bssmith925/rich"
 
 [project.optional-dependencies]
 jupyter = ["ipywidgets>=7.5.1,<9"]
 
-# uv-specific dependency groups (replaces poetry dev-dependencies)
 [dependency-groups]
 dev = [
     "pytest>=7.0.0",
@@ -45,25 +51,16 @@ dev = [
     "mypy>=1.11",
     "pytest-cov>=3.0.0",
     "pre-commit>=2.17.0",
-    "maturin>=1.0,<2.0",
-    "rich-core",
+    "maturin>=1.0,<2.0", # 3. KEPT: Keep this so `uv run maturin` works locally.
+    # REMOVED "rich-core" from here, since it's now in main dependencies above.
 ]
 
-[build-system]
-requires = ["maturin>=1.0,<2.0"]
-build-backend = "maturin"
+# 4. DELETED: The entire [tool.maturin] block has been removed from this file.
+# It now lives exclusively in `rich-core/pyproject.toml`.
 
-[tool.maturin]
-manifest-path = "rich-core/Cargo.toml"
-python-source = "."
-module-name = "rich.rich_core"
-features = ["pyo3/abi3-py39"]
-
-# Keep the original tool configs
 [tool.mypy]
 files = ["rich"]
 strict = true
-
 
 [tool.uv.sources]
 rich-core = { workspace = true, editable = true }
@@ -75,3 +72,14 @@ members = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# 5. ADDED: Hatchling configuration to tell it exactly what Python code to package
+[tool.hatch.build.targets.sdist]
+include = [
+    "/rich",
+    "/tests",
+    "/README.md",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["rich"]
