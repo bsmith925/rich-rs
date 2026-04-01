@@ -5,7 +5,7 @@ from operator import itemgetter
 from typing import Callable, NamedTuple, Sequence, Tuple
 
 from rich._unicode_data import load as load_cell_table
-from .rich_core import cell_len
+from rich_core import cell_len
 
 CellSpan = Tuple[int, int, int]
 
@@ -79,19 +79,19 @@ def cached_cell_len(text: str, unicode_version: str = "auto") -> int:
     return _cell_len(text, unicode_version)
 
 
-def cell_len(text: str, unicode_version: str = "auto") -> int:
-    """Get the cell length of a string (length as it appears in the terminal).
+# def cell_len(text: str, unicode_version: str = "auto") -> int:
+#     """Get the cell length of a string (length as it appears in the terminal).
 
-    Args:
-        text: String to measure.
-        unicode_version: Unicode version, `"auto"` to auto detect, `"latest"` for the latest unicode version.
+#     Args:
+#         text: String to measure.
+#         unicode_version: Unicode version, `"auto"` to auto detect, `"latest"` for the latest unicode version.
 
-    Returns:
-        Length of string in terminal cells.
-    """
-    if len(text) < 512:
-        return cached_cell_len(text, unicode_version)
-    return _cell_len(text, unicode_version)
+#     Returns:
+#         Length of string in terminal cells.
+#     """
+#     if len(text) < 512:
+#         return cached_cell_len(text, unicode_version)
+#     return _cell_len(text, unicode_version)
 
 
 def _cell_len(text: str, unicode_version: str) -> int:

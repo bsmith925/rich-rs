@@ -3,6 +3,8 @@ from ast import literal_eval
 from operator import attrgetter
 from typing import Callable, Iterable, List, Match, NamedTuple, Optional, Tuple, Union
 
+from rich_core import parse_markup
+
 from ._emoji_replace import _emoji_replace
 from .emoji import EmojiVariant
 from .errors import MarkupError
@@ -77,30 +79,12 @@ def _parse(markup: str) -> Iterable[Tuple[int, Optional[str], Optional[Tag]]]:
         markup (str): A string containing console markup
 
     """
-    position = 0
-    _divmod = divmod
     _Tag = Tag
-    for match in RE_TAGS.finditer(markup):
-        full_text, escapes, tag_text = match.groups()
-        start, end = match.span()
-        if start > position:
-            yield start, markup[position:start], None
-        if escapes:
-            backslashes, escaped = _divmod(len(escapes), 2)
-            if backslashes:
-                # Literal backslashes
-                yield start, "\\" * backslashes, None
-                start += backslashes * 2
-            if escaped:
-                # Escape of tag
-                yield start, full_text[len(escapes) :], None
-                position = end
-                continue
-        text, equals, parameters = tag_text.partition("=")
-        yield start, None, _Tag(text, parameters if equals else None)
-        position = end
-    if position < len(markup):
-        yield position, markup[position:], None
+    for pos, text, name, params in parse_markup(markup):
+        if text is not None:
+            yield pos, text, None
+        else:
+            yield pos, None, _Tag(name, params)
 
 
 def render(
